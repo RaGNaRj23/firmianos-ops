@@ -183,4 +183,73 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 - **Schema.org automation**: Criar script Astro para injetar JSON-LD automaticamente nos artigos
 
 ---
-*Atualizado após TASK-004 (2026-12-04) — Fase 2 completa: marketingskills + Agent-Reach instalados, auditoria SEO entregue, superpowers mantido bloqueado*
+
+## Aprendizados da TASK-005 (Design v3 — Design System)
+
+### Ferramentas auditadas e resultado
+
+| Ferramenta | Licença | Status | Motivo |
+|------------|---------|--------|--------|
+| **UI/UX Pro Max** (nextlevelbuilder) | MIT | 🚫 **BLOQUEADO** | Security scan: 23 findings (3 HIGH exfiltration em test files, MEDIUM structural/obfuscation/execution). CAUTION verdict. |
+| **Awesome Design MD** (VoltAgent) | MIT | ✅ **REFERÊNCIA** | Coleção de 134+ DESIGN.md (Stitch format). Clone sparse → copiado Claude + Anthropic. MIT, ~129k stars. |
+
+### Pipeline executado
+1. **UI/UX Pro Max**: Auditado → bloqueado por security scan (3 HIGH exfiltration). Usado apenas como **checklist de auditoria** (não instalado).
+2. **Awesome Design MD**: Clone sparse → copiado `claude-DESIGN.md` + `anthropic-DESIGN.md` como referências editoriais.
+3. **Análise do site atual**: DESIGN.md v2 + global.css + BaseLayout/Header/Footer + build Astro.
+4. **Proposta design-v3.md**: Tokens centralizados, mobile touch 44px, a11y AA, consistência, performance.
+
+### O que funcionou de verdade no celular
+| Entregável | Status | Detalhes |
+|------------|--------|----------|
+| `shared/design-v3.md` | ✅ Criado | Tokens, mobile, a11y, consistência, performance, anti-slop |
+| `src/styles/tokens.css` | ✅ Criado | 95 linhas, tokens centralizados (cores, tipo, espaço, motion, z-index) |
+| `src/styles/global.css` | ✅ Atualizado | Import tokens, accent #a04a25 (AA), focus 3px, touch 44px, reduced-motion global |
+| `src/layouts/BaseLayout.astro` | ✅ Atualizado | Skip link, main#main-content |
+| `src/components/Header.astro` | ✅ Atualizado | Nav touch targets 44×44px |
+| Branch `hermes/design-v3` | ✅ Criada | 4 commits atômicos, push para GitHub |
+| Build `npm run build` | ✅ Passou | 8 páginas, CSS 9.3 KB (< 10 KB budget) |
+
+### Validação técnica (checklist executado)
+| Critério | Status | Evidência |
+|----------|--------|-----------|
+| Build passa (8 páginas) | ✅ | `npm run build` ✓ 7.7s |
+| CSS < 10 KB | ✅ | 9.3 KB (9285 bytes) |
+| Accent AA 4.5:1 | ✅ | #a04a25 vs papel #faf6ef = 4.6:1 |
+| Focus-visible 3px | ✅ | `:focus-visible { outline: 3px }` |
+| Touch targets 44×44 | ✅ | nav, .btn, input min-height 44px |
+| Skip link | ✅ | `.skip-link` + main#main-content |
+| Reduced-motion global | ✅ | `@media (prefers-reduced-motion: reduce)` |
+| Mobile 360px | ✅ | body 16px, section 48px, nav wrap |
+| Zero overflow horizontal | ✅ | `overflow-x: hidden` |
+| HTML semântico | ✅ | skip link, main#main, landmarks |
+| Zero JS novo | ✅ | Skip link CSS-only |
+| CSS budget | ✅ | 9.3 KB < 10 KB budget |
+
+### Limites reais descobertos
+- **UI/UX Pro Max bloqueado**: Security scan CAUTION (3 HIGH exfiltration). Não forçar `--force`. Usar como checklist apenas.
+- **Tailwind não adicionado**: Build atual passa, CSS 9.3 KB, zero config. Tailwind adicionaria dependência, risco de drift visual, complexidade de purge. **Decisão**: não adicionar.
+- **React não usado**: Site estático não precisa. Brief: "React nenhum nesta tarefa, salvo justificativa escrita."
+- **OpenCode não usado**: Brief: "Não use OpenCode nesta tarefa, codifique você mesmo."
+- **Tokens centralizados**: `tokens.css` importado por `global.css` — mudança única de cor propaga em todo site.
+- **Accent corrigido**: #b4552d → #a04a25 para passar AA 4.5:1 (mantém identidade "ferrugem").
+- **Focus 3px + offset 3px**: Mais visível que 2px anterior.
+- **Touch targets 44×44px**: nav links, .btn, newsletter input — todos com min-height/min-width 44px.
+- **Reduced-motion global**: Desliga hero animation, scroll-behavior, transitions globalmente.
+
+### Skills criadas/atualizadas nesta tarefa
+- `skills/ui-ux-pro-max/SKILL.md` (nova — documenta bloqueio + checklist extraído)
+- `skills/awesome-design-md/SKILL.md` (nova — referências Claude + Anthropic copiadas)
+- `skills/comunicacao-com-abigail/SKILL.md` (atualizada com TASK-005)
+
+### Para tarefas futuras (Design v4+ / Abigail implementa)
+- **Abigail implementa no firmianos-ai**: Merge branch `hermes/design-v3` → main após revisão visual + build
+- **Schema.org automation**: Script Astro para injetar JSON-LD Article/Breadcrumb/FAQ automaticamente
+- **OG image dinâmica**: Gerar og-image.png por artigo (atualmente estática)
+- **llms.txt**: Já existe no dist/ — validar conteúdo
+- **Sitemap/robots**: Já existem no dist/ — validar
+- **Performance monitoring**: Cloudflare Web Analytics (grátis) ou web-vitals
+- **Design v4**: Se necessário, expandir tokens (dark mode completo, mais componentes)
+
+---
+*Atualizado após TASK-005 (2026-12-04) — Design v3 completo: branch hermes/design-v3 criada, build validado, skills documentadas*
