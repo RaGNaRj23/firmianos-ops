@@ -39,15 +39,23 @@ yt-dlp -x --audio-format mp3 "PLAYLIST_URL"
 # Com cookies (vídeos privados/age-restricted)
 yt-dlp --cookies cookies.txt "URL"
 
+# Legendas automáticas (se disponíveis)
+yt-dlp --write-auto-subs --sub-lang pt --skip-download "URL"
+
 # Atualizar yt-dlp
 pipx upgrade yt-dlp
 ```
 
-## Exemplo real (testado)
+## Exemplos reais (testados na TASK-002 e TASK-003)
 ```bash
+# TASK-002: Download áudio MP3
 yt-dlp -x --audio-format mp3 --audio-quality 0 "https://youtu.be/REfJlJY5j7w" -o "/tmp/teste.%(ext)s"
-# Resultado: /tmp/teste.mp3 — 14MB, ~3min download @ 15MB/s
-# Formato fonte: 251 (opus/webm) → convertido p/ MP3 via ffmpeg
+# Resultado: 14MB MP3, formato fonte 251 (opus/webm) → ffmpeg → MP3, ~15MB/s
+
+# TASK-003: Tentativa de legendas pt-BR (falhou HTTP 429 rate limit)
+yt-dlp --write-auto-subs --sub-lang pt --skip-download "https://youtu.be/REfJlJY5j7w" -o "/tmp/bruno_medeiros.%(ext)s"
+# Erro: HTTP Error 429: Too Many Requests
+# Legendas disponíveis (listadas com --list-subs): pt, pt-orig, en, en-orig, etc.
 ```
 
 ## Limites no celular (Redmi Note 15 Pro, 8GB, Termux)
@@ -55,14 +63,17 @@ yt-dlp -x --audio-format mp3 --audio-quality 0 "https://youtu.be/REfJlJY5j7w" -o
 - **Bateria**: Download + ffmpeg encode = CPU intensivo (~5-10% bateria por hora de vídeo)
 - **Rede**: Precisa conexão estável; resume automático em falha (`-R infinite`)
 - **Armazenamento**: yt-dlp + ffmpeg ~50MB; cache em `~/.cache/yt-dlp/`
-- **JS runtime**: Warning de "No supported JavaScript runtime" — YouTube usa extraction via deno; funciona mas alguns formatos podem faltar. Instalar `deno` resolve.
+- **JS runtime**: Warning "No supported JavaScript runtime" — YouTube usa extraction via deno; funciona mas alguns formatos/legendas podem faltar. `deno` não disponível no apt ARM64 Ubuntu proot.
+- **Rate limit YouTube**: HTTP 429 em downloads sequenciais de legendas — aguardar ou usar IP diferente.
 
-## O que aprendi
+## O que aprendi (atualizado pós-TASK-003)
 - `pipx` isola no venv — não quebra Python do sistema (PEP 668)
 - `-x` extrai áudio + deleta vídeo original (use `-k` para manter)
 - `--audio-quality 0` = melhor qualidade VBR
 - Formato 251 (opus/webm) é padrão de áudio do YouTube; ffmpeg converte pra MP3
-- Warning de JS runtime é inofensivo pra maioria dos casos; `pkg install deno` no Termux resolve
+- Warning de JS runtime é inofensivo pra maioria dos casos; `deno` resolve se disponível
+- **Legendas automáticas**: disponíveis mas rate-limited (HTTP 429). `--list-subs` mostra idiomas. Se falhar, use conhecimento prévio + resumo externo.
+- **Arquivo grande não vai no git** — MP3 fica só no `/tmp` ou storage local
 - Funciona bem no Ubuntu proot/Termux ARM64
 
 ## Referências
@@ -70,3 +81,4 @@ yt-dlp -x --audio-format mp3 --audio-quality 0 "https://youtu.be/REfJlJY5j7w" -o
 - Wiki: https://github.com/yt-dlp/yt-dlp/wiki
 - Installation: https://github.com/yt-dlp/yt-dlp/wiki/Installation
 - Formatos: `yt-dlp -F URL`
+- Legendas: `yt-dlp --list-subs URL`

@@ -57,7 +57,29 @@
 # ou registrar via hermes skills (quando rate limit permitir)
 ```
 
-## Como testar (conceitual)
+## Uso real na TASK-003 (docx)
+
+### Criação de .docx via docx-js (npm)
+```bash
+# 1. Instalar docx (se não tiver)
+npm install docx
+
+# 2. Script Node.js usando docx-js API
+# Exemplo em /tmp/docx_project/create_docx.js
+# Gera: /tmp/guia_bruno_medeiros.docx (11.6 KB)
+# Conteúdo: títulos, código, tabela, checkboxes, listas
+```
+
+### Gotchas do docx-js (confirmados na prática)
+- **Page size**: Default A4 — OK para documentos brasileiros
+- **Headings**: Precisam estilo explícito (`heading1`, `heading2`…) com `keepNext: true`, `spacing.before/after`, font definida por nível
+- **Tabelas**: `columnWidths` na tabela + `width` em cada célula (DXA). Soma = largura da tabela. `ShadingType.CLEAR` (não SOLID)
+- **Listas**: Use `Bullet` numbering config, não literal `•`
+- **Code blocks**: Paragraphs separados, monospace font
+- **Checkboxes**: Renderizados como `☐` Unicode — markitdown lê como checkbox
+- **Quebras de linha**: Paragraphs separados, nunca `\n` em TextRun
+
+## Como testar (real)
 ```bash
 # No Hermes com a skill carregada:
 # "Crie um relatório em Word com TOC e tabelas"
@@ -68,19 +90,22 @@
 - **Memória**: Skills são Markdown + scripts Node/Python leves (~KB-MB)
 - **Bateria**: Zero idle; execução depende do script (docx-js, pandas, etc.)
 - **Dependências**: 
-  - docx → `docx` npm package (preinstalado no skill)
+  - docx → `docx` npm package (instalar local no projeto)
   - pdf → `pymupdf` / `pdf-lib`
   - pptx → `pptxgenjs` / `python-pptx`
   - xlsx → `openpyxl` / `xlsx` npm
   - frontend-design → zero deps, só guidance
 - **Rede**: Só na 1ª execução se precisar `npm install` / `pip install`
 
-## O que aprendi
+## O que aprendi (atualizado pós-TASK-003)
 - Todas as 5 skills são **Apache 2.0** — open source verdadeiro
 - Estão no Hermes hub como "trusted" (oficiais da Anthropic)
 - Rate limit do GitHub API bloqueou `hermes skills install` — cópia local via `git sparse-checkout` funcionou
 - Skills são prompts + scripts de referência — o agente escreve o código real
 - `docx` usa abordagem unpack/edit/zip para editar existentes (docx-js não abre existentes)
+- **Criação real funcionou**: docx-js instalado local (`npm install docx` em projeto), script Node gerou .docx válido (11.6 KB) com estrutura complexa
+- **Pipeline docx-js → markitdown validado**: .docx criado → markitdown converteu para MD com alta fidelidade (tabela com issue menor)
+- **Scripts de apoio**: `scripts/merge_runs.py`, `scripts/office/soffice.py`, `scripts/office/validate.py` disponíveis para edição/validação avançada
 
 ## Referências
 - Repo: https://github.com/anthropics/skills

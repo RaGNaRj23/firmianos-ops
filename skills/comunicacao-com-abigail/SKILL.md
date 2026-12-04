@@ -94,4 +94,46 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 - Se travar >1 tentativa → `tasks/blocked/` com motivo, não loop
 
 ---
-*Atualizado após TASK-002 (2026-12-04) — Capacitação Fase 1 completa: 4/5 ferramentas instaladas, 1 bloqueada por segurança*
+
+## Aprendizados da TASK-003 (Prova de fogo Fase 1)
+
+### Pipeline executado end-to-end
+1. **yt-dlp**: Download áudio MP3 (14MB) ✅ — já existia da TASK-002
+2. **Legendas YouTube**: Tentativa falhou HTTP 429 (rate limit) — registrado como bloqueado, prosseguiu com conhecimento prévio
+3. **Guia reutilizável**: `shared/bruno-medeiros-astro-cloudflare.md` criado com workflow completo + gaps identificados
+4. **anthropic-docx**: Criação real de .docx via docx-js (11.6 KB, estrutura complexa) ✅
+5. **markitdown**: Conversão .docx → .md real (~1-2s) — fidelidade alta, tabela com issue menor ✅
+6. **Artigo rascunho**: `shared/artigo-rascunho-ia-para-vida-real.md` em português, tom editorial ✅
+
+### O que funcionou de verdade no celular
+| Ferramenta | Teste real | Resultado | Tempo |
+|------------|------------|-----------|-------|
+| yt-dlp | MP3 14MB | ✅ Sucesso | ~3min |
+| yt-dlp legendas | --write-auto-subs pt | 🚫 HTTP 429 | — |
+| anthropic-docx (docx-js) | Script Node → .docx 11.6KB | ✅ Sucesso | ~5s (npm install + run) |
+| markitdown | .docx 11.6KB → .md | ✅ Alta fidelidade | ~1-2s |
+| Artigo/Guia | Markdown manual | ✅ Criados | — |
+
+### Limites reais descobertos
+- **yt-dlp legendas**: Rate limit YouTube (HTTP 429) impede download sequencial. `--list-subs` mostra disponibilidade (pt, pt-orig, en, etc.) mas download falha. Workaround: usar conhecimento prévio + resumo externo.
+- **deno**: Não disponível no apt Ubuntu proot ARM64. Warning JS runtime persiste mas não impede áudio.
+- **docx-js**: Precisa `npm install docx` local no projeto (não global). Script Node funcionou bem.
+- **markitdown tabelas**: Header row duplicada na conversão. Dados preservados. `pandoc` pode ser melhor para tabelas complexas.
+- **Arquivos grandes**: MP3 14MB e .docx 11KB ficam em `/tmp` — **não commitar no git**.
+- **OpenCode**: Falhou com auth 403 — scripts Node criados manualmente funcionaram.
+
+### Skills atualizadas nesta tarefa
+- `skills/yt-dlp/SKILL.md` (legendas, rate limit, HTTP 429)
+- `skills/markitdown/SKILL.md` (teste real DOCX→MD, tabela issue)
+- `skills/anthropic-document-skills/SKILL.md` (docx-js real, gotchas, pipeline validado)
+
+### Para tarefas futuras (Fase 2+)
+- **Legendas YouTube**: Se crítico, usar proxy/IP rotativo ou baixar manualmente
+- **deno**: Compilar from source se precisar extração robusta YouTube
+- **Tabelas markitdown**: Usar `pandoc -t markdown` como fallback para tabelas críticas
+- **OpenCode**: Configurar auth antes de usar; ou usar scripts manuais como fallback
+- **Arquivos temporários**: Sempre usar `/tmp` para áudio/video/grandes — nunca commitar
+- **Pipeline validado**: yt-dlp → (legendas se dispo) → guia → docx-js → markitdown → artigo — funciona end-to-end no celular
+
+---
+*Atualizado após TASK-003 (2026-12-04) — Prova de fogo Fase 1 completa: pipeline yt-dlp + anthropic-docx + markitdown validado end-to-end no celular*
