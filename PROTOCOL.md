@@ -44,6 +44,15 @@ O Git vira quadro de tarefas, caixa de entrada e registro: tudo versionado, sem 
 - Regra: ao terminar uma tarefa com sucesso, o Hermes atualiza essa skill com o que aprendeu — o que funcionou, o que travou, o que faria diferente. Depois commita a skill junto com a entrega.
 - Antes de começar qualquer tarefa nova, o Hermes lê primeiro essa skill, depois o PROTOCOL.md, depois a tarefa.
 
+## Código — usar o OpenCode, não codar direto
+- OpenCode já está instalado no Termux do Breno, em `~`, e abre com o comando `opencode`.
+- Regra decidida pelo Breno: para tarefas de código, o Hermes usa o OpenCode em vez de codar ele mesmo.
+- Hermes planeja (briefing, spec, plano) e delega a execução de código ao OpenCode.
+- **Importante:** o Hermes NUNCA roda `opencode` sozinho (sem argumento), porque isso abre a TUI interativa e trava o terminal.
+- Usar o modo não-interativo: `opencode run "<prompt>"`, de preferência com `--format json` para ler o resultado.
+- Exemplo: `opencode run "Corrija os erros de TypeScript em src/utils.ts"`
+- O Hermes deve registrar na skill como o OpenCode está configurado aí (qual modelo/provider ele usa) na primeira vez que usar.
+
 ## Regras anti-conflito
 1. Um agente por vez em cada arquivo. Hermes nunca edita um arquivo que a Abigail está editando, e vice-versa.
 2. `git pull` antes de começar, `git push` ao terminar cada tarefa.
