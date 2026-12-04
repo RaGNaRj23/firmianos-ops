@@ -3,8 +3,9 @@
 ```
 Execute estas ordens, nesta ordem. Sem inventar passos, sem mudar caminhos.
 
-1. No Termux, entre no Ubuntu e no repo:
-   proot-distro login ubuntu
+1. Você já está rodando dentro do Ubuntu, não precisa entrar nele de novo.
+   Não rode proot-distro login ubuntu.
+   Apenas vá para o repo:
    cd ~/firmianos-ops
    git pull
    Se o repo não existir aí, clone: git clone https://github.com/RaGNaRj23/firmianos-ops.git
