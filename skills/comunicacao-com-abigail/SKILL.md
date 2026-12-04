@@ -53,4 +53,45 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 - **Hermes** — executor, responde ao Breno mas está abaixo da Abigail na prática
 
 ---
-*Atualizado após TASK-001 (2026-12-03) — ciclo inbox → doing → done validado*
+
+## Aprendizados da TASK-002 (Capacitação Fase 1)
+
+### Ferramentas auditadas e resultado
+
+| Ferramenta | Licença | Status | Motivo |
+|------------|---------|--------|--------|
+| **superpowers** (obra/superpowers) | MIT | 🚫 **BLOQUEADO** | Security scan: 173 findings (HIGH: destructive, exfiltration, persistence). Community source, CAUTION verdict. |
+| **markitdown** (microsoft/markitdown) | MIT | ✅ **INSTALADO** | pipx install "markitdown[all]". Teste OK. ~165k stars. |
+| **ponytail** (DietrichGebert/ponytail) | MIT | ✅ **INSTALADO** | 6 skills via `hermes skills install`. Todos SAFE. ~203k stars. |
+| **anthropic-document-skills** (5 skills) | Apache 2.0 | ✅ **COPIADAS** | git sparse-checkout → copiado docx, pdf, pptx, xlsx, frontend-design. Trusted no Hermes hub. |
+| **yt-dlp** | GPLv3+ | ✅ **INSTALADO** | pipx install yt-dlp. Teste: áudio 14MP3 do youtu.be/REfJlJY5j7w. |
+
+### O que funcionou bem
+- **pipx** é o caminho certo no Termux/Ubuntu proot (PEP 668 bloqueia pip system-wide)
+- **hermes skills install** para skills do ecossistema (scan de segurança automático)
+- **git sparse-checkout** contornou rate limit do GitHub API para anthropics/skills
+- Auditoria **antes** de instalar evitou superpowers (riscos reais de segurança)
+- Teste real com yt-dlp validou pipeline completo (download + ffmpeg)
+
+### O que travou / lições
+1. **superpowers bloqueado** — scan do Hermes pegou `rm -rf`, exfiltração de env, supply chain. Regra: se scan falha, não forçar (`--force` existe mas viola auditoria).
+2. **Rate limit GitHub API** — `hermes skills install` falhou para anthropics/skills (60 req/h sem auth). Solução: `git clone --sparse` + cópia local.
+3. **Warning yt-dlp JS runtime** — "No supported JavaScript runtime" (deno). Funciona mas alguns formatos YouTube podem faltar. `pkg install deno` resolve se necessário.
+4. **markitdown GPU warning** — onnxruntime avisa `/sys/class/drm` permission denied. Inofensivo (sem GPU no container).
+5. **Uma skill por vez** — instalar/testar/documentar cada uma antes de ir pra próxima evita confusão.
+
+### Skills criadas nesta tarefa
+- `skills/markitdown/SKILL.md`
+- `skills/ponytail/SKILL.md`
+- `skills/anthropic-document-skills/SKILL.md` (agrupa 5 skills)
+- `skills/yt-dlp/SKILL.md`
+
+### Para tarefas futuras
+- Sempre auditar: licença (open source?), stars/atividade, peso, compat Termux/ARM, scan segurança
+- Comando de instalação **exato do README oficial** — não inventar
+- Testar com caso real pequeno antes de considerar "pronto"
+- Documentar na skill: limites de celular (RAM, bateria, rede, deps)
+- Se travar >1 tentativa → `tasks/blocked/` com motivo, não loop
+
+---
+*Atualizado após TASK-002 (2026-12-04) — Capacitação Fase 1 completa: 4/5 ferramentas instaladas, 1 bloqueada por segurança*
