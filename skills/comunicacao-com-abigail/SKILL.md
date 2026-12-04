@@ -136,4 +136,51 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 - **Pipeline validado**: yt-dlp → (legendas se dispo) → guia → docx-js → markitdown → artigo — funciona end-to-end no celular
 
 ---
-*Atualizado após TASK-003 (2026-12-04) — Prova de fogo Fase 1 completa: pipeline yt-dlp + anthropic-docx + markitdown validado end-to-end no celular*
+
+## Aprendizados da TASK-004 (Fase 2: Web/SEO)
+
+### Ferramentas auditadas e resultado
+
+| Ferramenta | Licença | Status | Motivo |
+|------------|---------|--------|--------|
+| **marketingskills** (coreyhaines31) | MIT | ✅ **INSTALADO** | 5 skills via Hermes hub (seo-audit, ai-seo, copywriting, cro, analytics). Todos SAFE. ~64k stars. |
+| **Crawl4AI** (unclecode) | Apache-2.0 | 🚫 **BLOQUEADO** | Precisa browser (chromium), ~500MB+ RAM, browser automation pesado pro celular. |
+| **firecrawl** (firecrawl/firecrawl) | AGPL-3.0 | 🚫 **BLOQUEADO** | Self-host precisa Docker + múltiplos serviços (pesado). Cloud precisa API key (não criar conta). |
+| **Agent-Reach** (Panniantong) | MIT | ✅ **INSTALADO** | `pipx install agent-reach`. CLI only, 5/16 canais grátis (Jina Reader, RSS, YouTube, V2EX, Bilibili, Xueqiu). ~117k stars. |
+| **superpowers oficial** | — | 🚫 **BLOQUEADO** | No hub só versões derivadas (clawhub/OpenClaw), não original obra. Mesmos riscos de security scan. |
+
+### Pipeline de auditoria SEO executado
+1. **marketingskills** (5 skills): seo-audit, ai-seo, copywriting, cro, analytics → framework completo
+2. **Agent-Reach doctor**: 5/16 canais grátis → Jina Reader para extração real de conteúdo
+3. **Jina Reader** (`r.jina.ai/URL`): Extração markdown limpo de homepage, 5 artigos, /sobre/, /artigos/, RSS
+4. **Análise cruzada**: Skills SEO + conteúdo real = relatório acionável com priorização
+
+### O que funcionou de verdade no celular
+| Ferramenta | Teste real | Resultado |
+|------------|------------|-----------|
+| marketingskills (5) | Carregadas no Hermes, usadas para auditoria | ✅ Framework completo |
+| Agent-Reach doctor | 5/16 canais prontos | ✅ Jina Reader, RSS, V2EX, YouTube, Bilibili, Xueqiu |
+| Jina Reader | Extração 7 URLs (home, 5 artigos, sobre, artigos, RSS) | ✅ Markdown limpo, estrutura preservada |
+| markitdown | Não usado diretamente (conteúdo já em MD) | — |
+
+### Limites reais descobertos
+- **Crawl4AI/firecrawl self-host**: Impossível no celular (Docker, browser, RAM). Cloud precisa API key → bloqueado por regra.
+- **Agent-Reach canais auth**: 11/16 precisam login/cookies (Twitter, Reddit, Instagram, LinkedIn, etc.) — não vale config para research ocasional.
+- **Jina Reader rate limit**: ~100 req/min — OK para auditoria pontual, não para crawling contínuo.
+- **Superpowers no hub**: Só versões OpenClaw/clawhub, não original obra/superpowers. Mesmo risco de security scan.
+- **marketingskills seletividade**: 53 skills disponíveis → instalei só 5 necessárias (seo-audit, ai-seo, copywriting, cro, analytics). Evitou bloat.
+
+### Skills criadas/atualizadas nesta tarefa
+- `skills/marketingskills/SKILL.md` (nova — agrupa 5 skills instaladas)
+- `skills/agent-reach/SKILL.md` (nova)
+- `skills/comunicacao-com-abigail/SKILL.md` (atualizada com TASK-004)
+
+### Para tarefas futuras (Fase 3+)
+- **Crawling contínuo**: Se precisar, usar Crawl4AI/firecrawl em servidor (não celular) + API key do Breno
+- **Agent-Reach auth**: Se research recorrente em Twitter/Reddit → configurar cookies/OAuth uma vez
+- **Jina Reader em escala**: Para >100 URLs, implementar rate limit + cache local
+- **marketingskills expansão**: Skills `competitors`, `content-strategy`, `emails`, `local-seo` disponíveis no hub
+- **Schema.org automation**: Criar script Astro para injetar JSON-LD automaticamente nos artigos
+
+---
+*Atualizado após TASK-004 (2026-12-04) — Fase 2 completa: marketingskills + Agent-Reach instalados, auditoria SEO entregue, superpowers mantido bloqueado*
