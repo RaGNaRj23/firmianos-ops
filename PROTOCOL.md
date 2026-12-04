@@ -61,6 +61,13 @@ O Git vira quadro de tarefas, caixa de entrada e registro: tudo versionado, sem 
 5. Se algo travar por mais de 1 tentativa, mover pra `tasks/blocked/` e escrever o motivo — não ficar em loop.
 6. Hermes só executa o que está em `tasks/inbox/`. Nada de inventar tarefa sozinho.
 
+## Termux — Widget, Boot e loop (sem Shizuku)
+- Shizuku fica FORA. É carta na manga do Breno, só se for muito necessário um dia.
+- Pacote em `termux/`: README, `watch-loop.sh`, `boot/01-hermes-boot.sh`, `shortcuts/back-to-work.sh`, `shortcuts/hermes-status.sh`, `shortcuts/hermes-start-watch.sh`, `shortcuts/hermes-stop-watch.sh`.
+- Termux:API é usado para wake lock, notificação e toast. Termux:Boot liga o loop quando o celular liga. Termux:Widget dá os botões de 1 clique na tela inicial. Termux:X11 não é usado pelo Hermes.
+- Botão “Volta a trabalhar”: reacende o wake lock, liga o loop, faz `git pull`, anota o último commit e deixa um pedido de análise em `shared/back-to-work.md`. O Hermes lê esse arquivo, analisa por que parou, corrige, e registra o motivo na skill dele.
+- Meta: aposentar o botão aos poucos. Quando ficar 2 semanas sem precisar dele, tirar o widget da tela. O espaço livre vira outras automações de 1 clique.
+
 ## Ciclo (loop)
 1. Abigail cria a tarefa em `tasks/inbox/` e dá push.
 2. Hermes (cron, a cada 15 min) faz `git pull`, vê tarefa nova, move pra `tasks/doing/`.
