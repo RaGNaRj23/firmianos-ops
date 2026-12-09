@@ -19,6 +19,16 @@ echo "== Hermes: subindo tudo com um comando =="
 
 termux-wake-lock 2>/dev/null || echo "Aviso: termux-wake-lock não rodou (Termux:API?). Continuando..."
 
+# Dentro do Ubuntu (proot) ou no Termux? Dentro do proot o usuário é root
+# e o proot-distro não roda aninhado — então o cliente abre direto aqui.
+DENTRO_PROOT=0
+if [ "$(id -u)" -eq 0 ]; then DENTRO_PROOT=1; fi
+if grep -qi proot /proc/self/mountinfo 2>/dev/null; then DENTRO_PROOT=1; fi
+if [ "$DENTRO_PROOT" -eq 1 ]; then
+  echo "Você está dentro do Ubuntu (proot). Gateway e cliente vão rodar aqui mesmo."
+  echo "Da próxima vez rode no Termux (fora do Ubuntu), assim o gateway sobrevive mesmo depois que você sair do Ubuntu."
+fi
+
 # 1. Gateway já rodando?
 if pgrep -f "hermes gateway" >/dev/null 2>&1; then
   echo "Gateway já está rodando (PID $(pgrep -f 'hermes gateway' | head -n 1)). Indo direto pro cliente..."
@@ -45,5 +55,10 @@ else
   done
 fi
 
-echo "Abrindo o cliente no Ubuntu..."
-exec proot-distro login ubuntu -- bash -lc 'cd ~/hermes-agent && source venv/bin/activate && exec hermes'
+if [ "$DENTRO_PROOT" -eq 1 ]; then
+  echo "Abrindo o cliente aqui dentro do Ubuntu..."
+  cd ~/hermes-agent && source venv/bin/activate && exec hermes
+else
+  echo "Abrindo o cliente no Ubuntu..."
+  exec proot-distro login ubuntu -- bash -lc 'cd ~/hermes-agent && source venv/bin/activate && exec hermes'
+fi
