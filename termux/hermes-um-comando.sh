@@ -1,0 +1,49 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# hermes-um-comando.sh — abre o Hermes de uma vez só, com UM comando.
+# Uso (no Termux, fora do Ubuntu):
+#   cd ~/firmianos-ops && git pull && bash termux/hermes-um-comando.sh
+# O que ele faz, na ordem:
+#   1. Segura o wake lock (o Android não mata o Termux em segundo plano).
+#   2. Sobe o gateway em segundo plano, com log em ~/hermes-gateway.log.
+#      Se já estiver rodando, reaproveita e não abre outro.
+#   3. Espera o gateway ficar de pé; se ele morrer, mostra o fim do log e para.
+#   4. Entra no Ubuntu (proot), ativa o venv e abre o cliente `hermes` em
+#      primeiro plano — é aqui que o Breno conversa com o Hermes.
+# Se falhar: mande o fim do log (tail -40 ~/hermes-gateway.log) para a Abigail.
+# Nada aqui tem senha, token ou chave. Nada publica nada sozinho.
+
+set -u
+LOG="$HOME/hermes-gateway.log"
+
+echo "== Hermes: subindo tudo com um comando =="
+
+termux-wake-lock 2>/dev/null || echo "Aviso: termux-wake-lock não rodou (Termux:API?). Continuando..."
+
+# 1. Gateway já rodando?
+if pgrep -f "hermes gateway" >/dev/null 2>&1; then
+  echo "Gateway já está rodando (PID $(pgrep -f 'hermes gateway' | head -n 1)). Indo direto pro cliente..."
+else
+  echo "Subindo o gateway em segundo plano (log: $LOG)..."
+  : > "$LOG"
+  nohup hermes gateway >> "$LOG" 2>&1 &
+  GW_PID=$!
+  echo "Gateway iniciado (PID $GW_PID). Esperando ele ficar de pé..."
+  for i in $(seq 1 30); do
+    sleep 2
+    if ! kill -0 "$GW_PID" 2>/dev/null; then
+      echo "O gateway morreu durante a subida. Fim do log:"
+      echo "---"
+      tail -n 40 "$LOG"
+      echo "---"
+      echo "Mande esse log para a Abigail."
+      exit 1
+    fi
+    if [ "$i" -ge 5 ]; then
+      echo "Gateway de pé (PID $GW_PID). Seguindo..."
+      break
+    fi
+  done
+fi
+
+echo "Abrindo o cliente no Ubuntu..."
+exec proot-distro login ubuntu -- bash -lc 'cd ~/hermes-agent && source venv/bin/activate && exec hermes'
