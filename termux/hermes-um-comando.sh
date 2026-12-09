@@ -57,8 +57,10 @@ fi
 
 if [ "$DENTRO_PROOT" -eq 1 ]; then
   echo "Abrindo o cliente aqui dentro do Ubuntu..."
-  cd ~/hermes-agent && source venv/bin/activate && exec hermes
+  cd ~/hermes-agent || exit 1
+  if [ -f venv/bin/activate ]; then source venv/bin/activate; else echo "venv não encontrado, rodando hermes direto..."; fi
+  exec hermes
 else
   echo "Abrindo o cliente no Ubuntu..."
-  exec proot-distro login ubuntu -- bash -lc 'cd ~/hermes-agent && source venv/bin/activate && exec hermes'
+  exec proot-distro login ubuntu -- bash -lc 'cd ~/hermes-agent || exit 1; if [ -f venv/bin/activate ]; then source venv/bin/activate; else echo "venv não encontrado, rodando hermes direto..."; fi; exec hermes'
 fi
