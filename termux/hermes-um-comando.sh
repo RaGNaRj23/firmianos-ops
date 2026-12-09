@@ -6,7 +6,8 @@
 #   1. Segura o wake lock (o Android não mata o Termux em segundo plano).
 #   2. Sobe o gateway em segundo plano, com log em ~/hermes-gateway.log.
 #      Se já estiver rodando, reaproveita e não abre outro.
-#   3. Espera o gateway ficar de pé; se ele morrer, mostra o fim do log e para.
+#   3. Espera o gateway ficar PRONTO (não só vivo: ele leva ~1 min
+#      inicializando); se ele morrer, mostra o fim do log e para.
 #   4. Entra no Ubuntu (proot), ativa o venv e abre o cliente `hermes` em
 #      primeiro plano — é aqui que o Breno conversa com o Hermes.
 # Se falhar: mande o fim do log (tail -40 ~/hermes-gateway.log) para a Abigail.
@@ -37,9 +38,16 @@ else
   : > "$LOG"
   nohup hermes gateway >> "$LOG" 2>&1 &
   GW_PID=$!
-  echo "Gateway iniciado (PID $GW_PID). Esperando ele ficar de pé..."
+  echo "Gateway iniciado (PID $GW_PID). Esperando ele ficar pronto (leva ~1 min)..."
+  # O gateway leva ~1 min inicializando (o log mostrou linhas até ~80 s
+  # depois da subida). Só estar vivo não basta: espera pelo menos 60 s
+  # E o log quieto por 20 s seguidos, no máximo ~2,5 min. Se morrer no
+  # meio, mostra o log e para.
+  ULTIMO_TAMANHO=$(stat -c %s "$LOG" 2>/dev/null || echo 0)
+  QUIETO=0
+  PRONTO=0
   for i in $(seq 1 30); do
-    sleep 2
+    sleep 5
     if ! kill -0 "$GW_PID" 2>/dev/null; then
       echo "O gateway morreu durante a subida. Fim do log:"
       echo "---"
@@ -48,11 +56,22 @@ else
       echo "Mande esse log para a Abigail."
       exit 1
     fi
-    if [ "$i" -ge 5 ]; then
-      echo "Gateway de pé (PID $GW_PID). Seguindo..."
+    TAMANHO=$(stat -c %s "$LOG" 2>/dev/null || echo 0)
+    if [ "$TAMANHO" = "$ULTIMO_TAMANHO" ]; then
+      QUIETO=$((QUIETO + 5))
+    else
+      QUIETO=0
+      ULTIMO_TAMANHO=$TAMANHO
+    fi
+    if [ "$i" -ge 12 ] && [ "$QUIETO" -ge 20 ]; then
+      PRONTO=1
+      echo "Gateway pronto (PID $GW_PID). Seguindo..."
       break
     fi
   done
+  if [ "$PRONTO" -eq 0 ]; then
+    echo "Gateway ainda inicializando após ~2,5 min; seguindo mesmo assim..."
+  fi
 fi
 
 if [ "$DENTRO_PROOT" -eq 1 ]; then
