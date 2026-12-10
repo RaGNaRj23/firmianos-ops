@@ -252,4 +252,46 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 - **Design v4**: Se necessário, expandir tokens (dark mode completo, mais componentes)
 
 ---
-*Atualizado após TASK-005 (2026-12-04) — Design v3 completo: branch hermes/design-v3 criada, build validado, skills documentadas*
+
+## Aprendizados da TASK-007 (YouTube Transcrição com PO Token)
+
+### Ferramentas testadas e resultado
+
+| Ferramenta | Licença | Status | Motivo |
+|------------|---------|--------|--------|
+| **Agent-Reach** (já instalado) | MIT | 🚫 **NÃO RESOLVE** | Transcrição é áudio→Whisper (Groq/OpenAI), precisa API key paga. Não extrai legendas nativas YouTube. |
+| **bgutil-ytdlp-pot-provider** | GPL-3.0 | ✅ **INSTALADO** | Gera PO Token para yt-dlp. Modo HTTP server (opção a) funciona no celular. Plugin via `pipx inject`. |
+
+### O que funcionou de verdade no celular
+
+| Ferramenta | Teste real | Resultado |
+|------------|------------|-----------|
+| bgutil server (HTTP) | `node build/main.js --port 4416` | ✅ Roda em background ~50-100 MB RAM |
+| bgutil plugin | `pipx inject yt-dlp bgutil-ytdlp-pot-provider` | ✅ Carregado no yt-dlp |
+| yt-dlp -v | Verificação provider | ✅ Mostra `bgutil:http-2.0.2 (external)` |
+| PO Token generation | `--write-auto-subs` com player-client=web | ✅ `Generating a gvs PO Token for web client via bgutil HTTP server` |
+| --list-subs | Lista legendas disponíveis | ✅ Mostra `pt`, `pt-orig`, etc. sem token |
+
+### Limites reais descobertos
+
+1. **Agent-Reach NÃO serve para legendas** — só transcrição de áudio via Whisper (API key obrigatória).
+2. **Modo script (opção b) falha no celular** — `generate_once.js --version` leva 30-60s > timeout 15s do yt-dlp. Use servidor HTTP.
+3. **PO token gera, mas IP datacenter bloqueia download** — Erro `Did not get any data blocks`. README avisa: precisa `--cookies` de conta logada. Não compre proxy.
+4. **Selecione `pt-orig`** — Vídeos dublados podem resolver para legenda traduzida (também dá 429). `--sub-lang pt-orig` pega transcrição nativa.
+5. **Player client importa** — `web` funcionou; `tv`/`mweb`/`web_safari` são fallbacks. Teste combinações.
+6. **Versões devem casar** — Plugin 2.0.2 + servidor tag 2.0.2. `yt-dlp -v` confirma `bgutil:http-2.0.2`.
+7. **SABR streaming** — YouTube força SABR-only → `--ignore-no-formats-error --no-check-formats` ajuda.
+
+### Skills criadas/atualizadas nesta tarefa
+- `skills/youtube-transcricao/SKILL.md` (nova)
+- `skills/comunicacao-com-abigail/SKILL.md` (atualizada com TASK-007)
+
+### Para tarefas futuras
+- **Legendas YouTube em IP residencial**: PO token + yt-dlp deve funcionar completo
+- **IP datacenter/VPN**: Precisa `--cookies` de conta YouTube (pedir ao Breno se crítico)
+- **Vídeos dublados**: Sempre testar `--sub-lang <lang>-orig` antes de declarar falha
+- **Agent-Reach**: Usar só para extração de conteúdo web (Jina Reader, RSS), não YouTube
+
+---
+
+*Atualizado após TASK-007 (2026-12-09) — YouTube PO Token: bgutil instalado, token gera, IP datacenter bloqueia download, skill criada*
