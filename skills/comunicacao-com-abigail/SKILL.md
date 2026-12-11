@@ -295,3 +295,51 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 ---
 
 *Atualizado após TASK-007 (2026-12-09) — YouTube PO Token: bgutil instalado, token gera, IP datacenter bloqueia download, skill criada*
+
+---
+
+## Aprendizados da TASK-008 (Auditoria pós-reinstalação Hermes v1.0.0)
+
+### O que sobreviveu ao wipe completo (10/12/2026)
+
+| Item | Sobreviveu? | Detalhes |
+|------|-------------|----------|
+| Repo firmianos-ops (skills, tasks, handoffs, termux, PROTOCOL) | ✅ SIM | Intacto, não foi tocado |
+| Modelo Nemotron 3 Ultra no config.yaml | ✅ SIM | `nvidia/nemotron-3-ultra-550b-a55b` com provider `nvidia` |
+| Chave NVIDIA_API_KEY no ~/.hermes/.env | ✅ SIM | Presente e funcional |
+| Skills do projeto (/skills/) | ✅ SIM | Todas 11 skills presentes |
+| Termux scripts (watch-loop, boot, shortcuts) | ✅ SIM | Funcionais |
+| bgutil server HTTP (porta 4416) | ✅ SIM | Processo órfão rodando da sessão anterior |
+
+### O que NÃO sobreviveu / precisa reconfigurar
+
+| Item | Precisa ação? | Comando |
+|------|---------------|---------|
+| Plugin REA (morluto/rea) | ✅ SIM | `hermes plugins install morluto/rea` |
+| OpenCode auth | ✅ SIM | `opencode auth login` (dá 403 sem auth) |
+| Hermes global plugins (além dos 5 default) | ✅ SIM | REA era o único extra |
+| Hermes cron jobs | ✅ SIM | Zerados, mas ticker subiu sozinho |
+| Sessões/conversas anteriores | ❌ NÃO | Banco novo, histórico perdido |
+
+### Checklist operacional pós-wipe (antes de nova tarefa)
+
+1. `git pull` no `firmianos-ops`
+2. Confirmar modelo ativo: ler `~/.hermes/config.yaml` → `model.default` + `model.provider`
+3. Confirmar `NVIDIA_API_KEY` em `~/.hermes/.env`
+4. Verificar `heartbeat.md` atualizado < 1h (watch-loop/cron vivo)
+5. Testar `opencode run "echo test"` — se 403, configurar auth antes de usar
+6. Verificar bgutil server: `curl -s http://127.0.0.1:4416/`
+7. Se precisar REA: instalar plugin
+
+### Lições de reinstalação do zero
+
+- **Hermes v1.0.0** instala plugins default (google, hermes-mobile-app-connector, qqbot, weixin, agent-importers) automaticamente
+- **Config.yaml** é recriado com defaults — modelo/provider precisam ser conferidos
+- **~/.hermes/.env** NÃO é apagado pelo instalador (chaves preservadas)
+- **Repo do projeto** é a fonte de verdade para skills, tasks, termux — nunca apagar
+- **Processos órfãos** (bgutil server, watch-loop) podem sobreviver se rodando em background no host
+- **OpenCode** é independente do Hermes — auth próprio, perdido no wipe
+
+---
+
+*Atualizado após TASK-008 (2026-12-11) — Auditoria pós-reinstalação: modelo Nemotron 3 Ultra OK, chave NVIDIA OK, 11 skills intactas, REA faltando, OpenCode 403, bgutil server vivo*
