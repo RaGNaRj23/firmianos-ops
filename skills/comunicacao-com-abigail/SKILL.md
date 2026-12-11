@@ -387,3 +387,44 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 ---
 
 *Atualizado após TASK-009 (2026-12-11) — dsh instalado, Node 24 OK, provider NVIDIA funcional, teste headless passou, skill criada*
+
+---
+
+## Aprendizados da TASK-010 (Plugin REA — BLOQUEADO no ARM64)
+
+### Ferramenta testada e resultado
+
+| Ferramenta | Licença | Status | Motivo |
+|------------|---------|--------|--------|
+| **REA (morluto/rea)** | MIT | 🚫 **BLOQUEADO** | Build falha no ARM64: tsrs (TypeScript Reference System) usa compressed pointers incompatíveis com ARM64. `arena address range` error. |
+
+### O que foi tentado
+
+| Tentativa | Comando | Resultado |
+|-----------|---------|-----------|
+| Hermes install | `hermes plugins install morluto/rea` | Timeout 600s no git clone |
+| Git clone manual | `git clone https://github.com/morluto/rea ~/.hermes/plugins/rea` | Clone OK, checkout failed → restore manual |
+| Build do source | `npm ci && npm run build` | ❌ FALHA: tsrs arena address range (ARM64) |
+| Workaround TSRS | `TSRS_PLAIN_PTRS=1 npm run build` | Não funcionou (feature flag de compilação Rust) |
+
+### Limite real descoberto
+
+1. **tsrs no ARM64** — O TypeScript Reference System (Rust) usa compressed pointers (32 GiB arena) que colidem com layout de memória ARM64. É feature flag de compilação (`tsrs_core/plain-ptrs`), não env var.
+2. **Sem dist no npm** — rea-agents@7.1.0 não publica dist/ — requer build from source sempre.
+3. **Clone lento** — Repo grande (~10k arquivos), git clone timeout frequente.
+4. **Hermes não registra** — Plugin não aparece em `hermes plugins list` sem build completo.
+
+### Próximos passos possíveis (requer decisão do Breno)
+
+1. **Build x86_64 → copiar dist/** — Compilar em máquina x86_64, copiar `dist/` para o celular
+2. **Aguardar fix upstream** — tsrs/REA precisa suportar ARM64 nativamente
+3. **MCP server remoto** — Rodar REA como MCP server em máquina x86_64, conectar via network
+4. **Rebuild tsrs com plain-ptrs** — Recompilar Rust toolchain com feature `plain-ptrs`
+
+### Tarefa movida para
+
+`tasks/blocked/TASK-010-instalar-plugin-rea.md` com handoff em `handoffs/2026-12-11-task-010.md`
+
+---
+
+*Atualizado após TASK-010 (2026-12-11) — REA bloqueado no ARM64: tsrs arena address range, sem dist no npm, tarefa em blocked*
