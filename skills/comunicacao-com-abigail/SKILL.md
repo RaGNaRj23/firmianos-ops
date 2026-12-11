@@ -343,3 +343,47 @@ O aprendizado do Hermes sobre como trabalhar com a Abigail, registrado depois de
 ---
 
 *Atualizado após TASK-008 (2026-12-11) — Auditoria pós-reinstalação: modelo Nemotron 3 Ultra OK, chave NVIDIA OK, 11 skills intactas, REA faltando, OpenCode 403, bgutil server vivo*
+
+---
+
+## Aprendizados da TASK-009 (DeepSeek Harness no Termux)
+
+### Ferramenta testada e resultado
+
+| Ferramenta | Licença | Status | Motivo |
+|------------|---------|--------|--------|
+| **DeepSeek Harness (dsh)** | MIT | ✅ **INSTALADO** | Agent harness open-source, roda no Termux/proot com Node 24, usa chave NVIDIA existente |
+| **OpenCode** | — | 🚫 **AINDA 403** | Auth não configurado — dsh vira alternativa funcional |
+
+### O que funcionou de verdade no celular
+
+| Passo | Comando | Resultado |
+|-------|---------|-----------|
+| Node 24 no proot | `curl -fsSL https://deb.nodesource.com/setup_24.x \| bash - && apt install nodejs -y` | ✅ `/usr/bin/node --version` = v24.24.0 |
+| Instalar dsh | `PATH=/usr/bin:$PATH /usr/bin/npm install -g @deepseek-ai/dsh@0.2.3-alpha.4` | ✅ 654 pacotes em ~5 min |
+| Configurar NVIDIA | Patch cordis.patch.yml + `NVIDIA_API_KEY` env var | ✅ Provider `nvidia` registrado |
+| Teste headless | `dsh --profile headless --patch cordis.patch.yml --json "listar arquivos"` | ✅ Agent executou `ls -la`, sandbox read-only |
+
+### Limites reais descobertos
+
+1. **Node 24 é obrigatório** — Node 22 não atende `engine: >=24.9.0` do pacote npm. Instalar via nodesource node_24.x no proot.
+2. **Headless mode = env var only** — Bundle headless desabilita `credentials` plugin ("One-shot jobs use launch-time credentials"). `NVIDIA_API_KEY` deve vir como environment variable.
+3. **Web UI auth não funciona headless** — Precisa browser/JS para token auth. Para configurar modelo via UI, usar `dsh web --no-open` em máquina com browser.
+4. **Developer preview = breaking changes** — Versão 0.2.3-alpha.4, APIs instáveis. Não usar em produção crítica.
+5. **Sandbox read-only limita escrita mas não isola** — Mesmo UID, processos do agente leem tudo que o usuário lê. Não confiar como único controle.
+6. **Patch cordis.patch.yml é a chave** — Desabilitar `llm-deepseek`, configurar `llm-pi-ai` com provider `nvidia` (openai-completions), sobrescrever `agent-default-model`.
+7. **ARM64 OK** — Node 24 compila nativo no proot Ubuntu ARM64, dsh roda sem problemas de arquitetura.
+
+### Skill criada
+- `skills/deepseek-harness/SKILL.md` (nova)
+
+### Para tarefas futuras
+- **Substituir OpenCode**: Usar `dsh --profile headless --patch cordis.patch.yml` para tarefas de código no celular
+- **Sempre sandbox read-only**: Nunca `workspace-write` ou `danger-full-access` sem necessidade
+- **Diretório de teste isolado**: Sempre `~/teste-dsh/` ou similar, nunca apontar para firmianos-ops/firmianos-ai
+- **Se precisar Web UI**: Configurar modelo via browser, depois usar headless com mesmo patch
+- **OpenCode 403 continua**: Não resolver aqui — uma coisa de cada vez (TASK-008 registrou)
+
+---
+
+*Atualizado após TASK-009 (2026-12-11) — dsh instalado, Node 24 OK, provider NVIDIA funcional, teste headless passou, skill criada*
